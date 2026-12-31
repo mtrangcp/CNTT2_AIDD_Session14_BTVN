@@ -3,6 +3,9 @@ main { max-width: 640px; margin: auto; padding: 16px; }
 h1 { color: #0b6e99; }
 form, .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 input, select, button { padding: 8px; font-size: 15px; }
+.express-option { display: inline-flex; align-items: center; gap: 6px; }
+.express-option input { width: 16px; height: 16px; padding: 0; }
+.express-badge { margin-left: 6px; color: #b3121b; }
 .card { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
 .card button { margin: 8px 8px 0 0; }
 .msg { color: #b3121b; }

@@ -12,8 +12,13 @@ const db = new DatabaseSync(process.env.DB_PATH || join(root, 'shop.db'));
 db.exec(`CREATE TABLE IF NOT EXISTS orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   customer TEXT, phone TEXT, service TEXT, weight REAL, total INTEGER,
-  status TEXT, received_date TEXT, pickup_date TEXT, delivered_date TEXT
+  status TEXT, received_date TEXT, pickup_date TEXT, delivered_date TEXT,
+  express INTEGER NOT NULL DEFAULT 0
 )`);
+
+if (!db.prepare('PRAGMA table_info(orders)').all().some((column) => column.name === 'express')) {
+  db.exec('ALTER TABLE orders ADD COLUMN express INTEGER NOT NULL DEFAULT 0');
+}
 
 function day(n) {
   var d = new Date();
@@ -36,7 +41,8 @@ function send(res, code, data) {
 
 function toJson(r) {
   return {id: r.id, customer: r.customer, phone: r.phone, service: r.service, weight: r.weight, total: r.total,
-    status: r.status, receivedDate: r.received_date, pickupDate: r.pickup_date, deliveredDate: r.delivered_date};
+    status: r.status, receivedDate: r.received_date, pickupDate: r.pickup_date, deliveredDate: r.delivered_date,
+    express: Boolean(r.express)};
 }
 
 function body(req) {
@@ -50,13 +56,14 @@ function body(req) {
 }
 
 // tinh tien. sua gia thi nho sua ca ben App.jsx
-function calc(service, weight) {
+function calc(service, weight, express = false) {
   var p = 0;
   if (service == 'wash') p = 15000;
   if (service == 'wash_dry') p = 20000;
   if (service == 'wash_iron') p = 30000;
   var t = p * weight;
   if (weight >= 5) t = t - t * 0.1;
+  if (express) t = t * 1.3;
   return Math.round(t);
 }
 
@@ -84,8 +91,10 @@ const server = createServer(async (req, res) => {
     if (['wash', 'wash_dry', 'wash_iron'].indexOf(b.service) < 0) return send(res, 400, {error: 'Chưa chọn dịch vụ'});
     var w = Number(b.weight);
     if (!(w > 0 && w <= 100)) return send(res, 400, {error: 'Số kg không hợp lệ'});
-    var info = db.prepare('INSERT INTO orders (customer,phone,service,weight,total,status,received_date,pickup_date,delivered_date) VALUES (?,?,?,?,?,?,?,?,?)')
-      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w), 'received', day(0), day(2), null);
+    if (b.express !== undefined && typeof b.express !== 'boolean') return send(res, 400, {error: 'Giặt gấp phải là true hoặc false'});
+    var express = b.express === true;
+    var info = db.prepare('INSERT INTO orders (customer,phone,service,weight,total,express,status,received_date,pickup_date,delivered_date) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w, express), express ? 1 : 0, 'received', day(0), day(express ? 0 : 2), null);
     return send(res, 201, toJson(db.prepare('SELECT * FROM orders WHERE id = ?').get(info.lastInsertRowid)));
   }
 
