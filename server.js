@@ -20,8 +20,8 @@ if (!db.prepare('PRAGMA table_info(orders)').all().some((column) => column.name 
   db.exec('ALTER TABLE orders ADD COLUMN express INTEGER NOT NULL DEFAULT 0');
 }
 
-function day(n) {
-  var d = new Date();
+function day(n, reference = new Date()) {
+  var d = new Date(reference.getTime());
   d.setDate(d.getDate() + n);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
@@ -93,8 +93,9 @@ const server = createServer(async (req, res) => {
     if (!(w > 0 && w <= 100)) return send(res, 400, {error: 'Số kg không hợp lệ'});
     if (b.express !== undefined && typeof b.express !== 'boolean') return send(res, 400, {error: 'Giặt gấp phải là true hoặc false'});
     var express = b.express === true;
+    const receivedAt = new Date();
     var info = db.prepare('INSERT INTO orders (customer,phone,service,weight,total,express,status,received_date,pickup_date,delivered_date) VALUES (?,?,?,?,?,?,?,?,?,?)')
-      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w, express), express ? 1 : 0, 'received', day(0), day(express ? 0 : 2), null);
+      .run(String(b.customer).trim(), b.phone, b.service, w, calc(b.service, w, express), express ? 1 : 0, 'received', day(0, receivedAt), day(express ? 0 : 2, receivedAt), null);
     return send(res, 201, toJson(db.prepare('SELECT * FROM orders WHERE id = ?').get(info.lastInsertRowid)));
   }
 
