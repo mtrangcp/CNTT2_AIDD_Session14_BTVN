@@ -154,3 +154,45 @@ test('the express flag rejects values other than booleans', async () => {
 
   assert.equal(response.status, 400);
 });
+
+test('a fresh database seeds the 5 kg sample using the current price', async () => {
+  const freshDbPath = join(root, 'test', `.fresh-seed-${process.pid}.db`);
+  const port = await availablePort();
+  const freshUrl = `http://127.0.0.1:${port}`;
+  const freshServer = spawn(process.execPath, [join(root, 'server.js')], {
+    cwd: root,
+    env: {...process.env, PORT: String(port), DB_PATH: freshDbPath},
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverOutput = '';
+  freshServer.stdout.on('data', (chunk) => (serverOutput += chunk));
+  freshServer.stderr.on('data', (chunk) => (serverOutput += chunk));
+
+  try {
+    let orders;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (freshServer.exitCode !== null) throw new Error(`Server exited early:\n${serverOutput}`);
+      try {
+        const response = await fetch(`${freshUrl}/api/orders`);
+        if (response.ok) {
+          orders = await response.json();
+          break;
+        }
+      } catch {}
+      await delay(50);
+    }
+
+    assert.ok(orders, `Server did not start:\n${serverOutput}`);
+    const sampleOrder = orders.find(({phone}) => phone === '0901000444');
+    assert.ok(sampleOrder);
+    assert.equal(sampleOrder.total, 90_000);
+  } finally {
+    if (freshServer.exitCode === null) {
+      freshServer.kill();
+      await once(freshServer, 'exit');
+    }
+    await Promise.all(
+      [freshDbPath, `${freshDbPath}-wal`, `${freshDbPath}-shm`].map((path) => rm(path, {force: true})),
+    );
+  }
+});
