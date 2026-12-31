@@ -196,3 +196,59 @@ test('a fresh database seeds the 5 kg sample using the current price', async () 
     );
   }
 });
+
+test('an order saved across midnight uses one date for receipt and pickup', async () => {
+  const clock = [
+    'const OriginalDate = Date;',
+    'let calls = 0;',
+    'globalThis.Date = class extends OriginalDate {',
+    '  constructor(...args) {',
+    '    super(...(args.length ? args : [calls++ === 0 ? "2027-01-01T23:59:59" : "2027-01-02T00:00:01"]));',
+    '  }',
+    '};',
+  ].join('\n');
+  const preload = 'data:text/javascript,' + encodeURIComponent(clock);
+
+  for (const [express, expectedPickup] of [[true, '2027-01-01'], [false, '2027-01-03']]) {
+    const port = await availablePort();
+    const address = 'http://127.0.0.1:' + port;
+    const server = spawn(process.execPath, ['--import', preload, join(root, 'server.js')], {
+      cwd: root,
+      env: {...process.env, PORT: String(port), DB_PATH: dbPath},
+      stdio: 'ignore',
+    });
+
+    try {
+      let ready = false;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (server.exitCode !== null) break;
+        try {
+          if ((await fetch(address + '/api/orders')).ok) {
+            ready = true;
+            break;
+          }
+        } catch {}
+        await delay(50);
+      }
+      assert.ok(ready, 'Server with the fixed clock must start');
+
+      const response = await fetch(address + '/api/orders', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          customer: 'Midnight regression', phone: '0901999810', service: 'wash_dry', weight: 3, express,
+        }),
+      });
+      assert.equal(response.status, 201);
+      const order = await response.json();
+      assert.equal(order.receivedDate, '2027-01-01');
+      assert.equal(order.pickupDate, expectedPickup, express ? 'express: same day' : 'ordinary: two days later');
+    } finally {
+      if (server.exitCode === null && server.signalCode === null) {
+        const stopped = once(server, 'exit');
+        server.kill();
+        await stopped;
+      }
+    }
+  }
+});
