@@ -1,0 +1,51 @@
+Snapshot: HEAD
+Test: node --test test/order-pricing.test.js
+Exit: 0
+TAP version 13
+# (node:8004) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: legacy orders survive startup with their price and default to not express
+ok 1 - legacy orders survive startup with their price and default to not express
+  ---
+  duration_ms: 132.1844
+  type: 'test'
+  ...
+# Subtest: a 5 kg wash-dry order stores the 10% discount shown in the preview
+ok 2 - a 5 kg wash-dry order stores the 10% discount shown in the preview
+  ---
+  duration_ms: 14.5089
+  type: 'test'
+  ...
+# Subtest: a 3 kg express wash-dry order adds 30% after pricing
+ok 3 - a 3 kg express wash-dry order adds 30% after pricing
+  ---
+  duration_ms: 11.5284
+  type: 'test'
+  ...
+# Subtest: a 5 kg express wash-dry order discounts before adding the express fee
+ok 4 - a 5 kg express wash-dry order discounts before adding the express fee
+  ---
+  duration_ms: 10.2662
+  type: 'test'
+  ...
+# Subtest: the express flag rejects values other than booleans
+ok 5 - the express flag rejects values other than booleans
+  ---
+  duration_ms: 3.5042
+  type: 'test'
+  ...
+# Subtest: a fresh database seeds the 5 kg sample using the current price
+ok 6 - a fresh database seeds the 5 kg sample using the current price
+  ---
+  duration_ms: 158.9817
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 508.8813

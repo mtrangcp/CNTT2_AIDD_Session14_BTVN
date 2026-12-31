@@ -40,3 +40,5 @@ Mở `http://localhost:4310`. Có thể đổi cổng bằng biến môi trườ
 Mặc định SQLite lưu ở `shop.db` trong thư mục dự án. Có thể chọn đường dẫn khác bằng `DB_PATH`. Khi khởi động với cơ sở dữ liệu chưa có phiếu, ứng dụng tạo dữ liệu mẫu. Cột `express` được bổ sung tự động cho cơ sở dữ liệu cũ; các phiếu có sẵn mặc định không gấp và giữ nguyên giá/ngày hẹn.
 
 Không đưa `shop.db`, tệp `.env`, `node_modules` hoặc `dist` lên GitHub.
+
+Kiểm thử: `node --test test/order-pricing.test.js`. Xem [bàn giao](docs/handover.md) và [nhật ký giao việc](docs/delegation-log.md).

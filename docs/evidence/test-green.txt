@@ -1,0 +1,19 @@
+Snapshot: 7adc17b
+Test: node --test test/order-pricing.test.js
+Exit: 0
+TAP version 13
+# Subtest: a 5 kg wash-dry order stores the 10% discount shown in the preview
+ok 1 - a 5 kg wash-dry order stores the 10% discount shown in the preview
+  ---
+  duration_ms: 226.7313
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 356.5073

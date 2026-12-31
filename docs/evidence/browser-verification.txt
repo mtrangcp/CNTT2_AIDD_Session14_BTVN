@@ -1,0 +1,4 @@
+Chrome headless, application served locally using a copy of the demo backup. Existing database files unchanged.
+Migrated local copy: 4 legacy rows, 100000 historical price, express=false.
+{"weight":5,"express":false,"preview":"90.000 đ","stored":90000,"sameDay":false}
+{"weight":5,"express":true,"preview":"117.000 đ","stored":117000,"sameDay":true}

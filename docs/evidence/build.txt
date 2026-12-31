@@ -1,0 +1,17 @@
+
+> build
+> vite build --outDir E:\HK4_RA\AI_Driven\ss14\btvn\.handover-verification\dist
+
+vite v7.1.5 building for production...
+transforming...
+✓ 29 modules transformed.
+System.Management.Automation.RemoteException
+(!) outDir E:\HK4_RA\AI_Driven\ss14\btvn\.handover-verification\dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+System.Management.Automation.RemoteException
+rendering chunks...
+computing gzip size...
+../.handover-verification/dist/index.html                   0.40 kB │ gzip:  0.28 kB
+../.handover-verification/dist/assets/index-D7tBbZtO.css    0.58 kB │ gzip:  0.35 kB
+../.handover-verification/dist/assets/index-CXiDrkNK.js   190.71 kB │ gzip: 60.32 kB
+✓ built in 850ms
